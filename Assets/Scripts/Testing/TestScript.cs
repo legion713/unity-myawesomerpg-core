@@ -6,6 +6,7 @@ public class TestScript : MonoBehaviour
 {
     // 이 스크립트는 summary 주석을 보려고 만든 테스트용 스크립트야. Actor 클래스의 메서드들을 호출해서 summary 주석이 잘 보이는지 확인해보자.
     // ActorController 처럼 써볼...까?
+    public string Identity => "GOD"; // 이건 그냥 예시로 넣어본 거야. 나중에 필요하면 지워도 돼.
     private Actor actor; // 아직 빈 Actor 객체를 생성해두자. Start()에서 초기화할 거야.
     private ActorFactory actorFactory; // ActorFactory도 만들어보자. Start()에서 초기화할 거야.
     private TestItemFactory itemFactory; // TestItemFactory도 만들어보자. Start()에서 초기화할 거야.
@@ -42,6 +43,19 @@ public class TestScript : MonoBehaviour
         if (Keyboard.current.mKey.wasPressedThisFrame)
         {
             AddModifier();
+            // actor.TryGetComponent<StatsComponent>(out var stats);
+            // actor.TryGetComponent<HealthComponent>(out var health);
+            // var number = stats.Get(StatType.MaxHP).Value;
+            // var maxHP = health.MaxHealth;
+            // Debug.Log($"MaxHP value: {number}");
+            // Debug.Log($"MaxHealth value: {maxHP}");
+            // 두 개의 스탯이 연동이 되는지 확인.
+            DisplayActorStats();
+        }
+
+        if (Keyboard.current.bKey.wasPressedThisFrame)
+        {
+            AddDamageBonusModifier();
         }
 
         if (Keyboard.current.eKey.wasPressedThisFrame)
@@ -65,6 +79,26 @@ public class TestScript : MonoBehaviour
         }
     }
 
+    public void AddDamageBonusModifier()
+    {
+        if (actor.TryGetComponent<StatsComponent>(out var stats))
+        {
+            var modifier = new StatModifier(10, ModifierType.Percent, this); // 예시로 데미지 보너스(DamageBonus) 스탯에 퍼센트 타입의 모디파이어를 추가해보자. 값은 10%로 설정할게.
+            stats.Get(StatType.DamageBonus).AddModifier(modifier);
+            Debug.Log($"Added modifier to DamageBonus stat. New value: {stats.Get(StatType.DamageBonus).Value}");
+        }
+    }
+
+    public void DisplayActorStats()
+    {
+        // 어... Force와 DamageBonus 스탯이 연동이 되는지 확인해보자.
+        if (actor.TryGetComponent<StatsComponent>(out var stats))
+        {
+            var forceValue = stats.Get(StatType.Force).Value;
+            var damageBonusValue = stats.Get(StatType.DamageBonus).Value;
+            Debug.Log($"Force: {forceValue}, DamageBonus: {damageBonusValue}");
+        }
+    }
     public void DealDamage(int damage)
     {
         if (actor.IsDead)

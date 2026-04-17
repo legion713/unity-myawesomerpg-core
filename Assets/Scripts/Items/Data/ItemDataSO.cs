@@ -7,7 +7,7 @@ public class ItemDataSO : ScriptableObject
     [SerializeField] private string displayName;
     [SerializeField] private string nameLocalizationKey;
     [SerializeField] private string descLocalizationKey;
-    [SerializeField] private ItemCategory category;
+    [SerializeField] protected ItemCategory category;
     [SerializeField] private int maxStackSize = 1;
     [SerializeField] private int sellPrice;
     [SerializeField] private bool isQuestItem;

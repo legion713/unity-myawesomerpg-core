@@ -1,9 +1,9 @@
 public class FixedSource : IStatSource
 {
-    public int BaseValue { get; set; }
+    private int _baseValue;
     public bool IsDynamic => false;
 
-    public FixedSource(int value) => BaseValue = value;
+    public FixedSource(int value) => _baseValue = value;
 
-    public int GetBaseValue() => BaseValue;
+    public int GetBaseValue() => _baseValue;
 }

@@ -10,4 +10,42 @@ public class PoolStat : IStat
 
     public int Max => _maxStat.Value; // 버프 포함한 최종 Max
     public int Value => _current;
+
+    public PoolStat(string name, ModifiableStat maxStat)
+    {
+        Name = name;
+        _maxStat = maxStat;
+        _current = maxStat.Value; // 초기값은 최대값으로 설정
+    }
+
+    public event System.Action<int, int> Changed; // (이전값, 현재값)
+    public event System.Action Emptied;
+    
+    public void AddModifier(StatModifier modifier)
+    {
+        // PoolStat 자체에는 모디파이어를 직접 추가하지 않습니다. 대신 Max Stat에 모디파이어를 추가해야 합니다.
+        _maxStat.AddModifier(modifier);
+    }
+
+    public void RemoveModifier(StatModifier modifier)
+    {
+        _maxStat.RemoveModifier(modifier);
+    }
+
+    public void Reduce(int amount)
+    {
+        if (amount <= 0) return;
+        int prev = _current;
+        _current = System.Math.Max(0, _current - amount);
+        Changed?.Invoke(prev, _current);
+        if (_current == 0) Emptied?.Invoke();
+    }
+
+    public void Restore(int amount)
+    {
+        if (amount <= 0) return;
+        int prev = _current;
+        _current = System.Math.Min(Max, _current + amount);
+        Changed?.Invoke(prev, _current);
+    }
 }

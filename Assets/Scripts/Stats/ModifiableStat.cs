@@ -17,7 +17,7 @@ public class ModifiableStat : IStat
         {
             if (_source.IsDynamic)
             {
-                _isDirty = true;
+                SetDirty(); // 동적 소스는 매번 재계산이 필요하므로 더티 플래그를 설정합니다.
             }
 
             if (_isDirty) RecalculateCache();
@@ -36,35 +36,35 @@ public class ModifiableStat : IStat
         _source = source ?? throw new ArgumentNullException(nameof(source));
 
         if (source is FormulaSource fs)
-    {
-        fs.Subscribe();
-        fs.DependencyChanged += () => SetDirty();
-    }
+        {
+            fs.Subscribe();
+            fs.DependencyChanged += () => SetDirty();
+        }
     }
 
     public ModifiableStat(string name, int baseValue) : this(name, new FixedSource(baseValue))
     {
     }
 
-    public ModifiableStat(string name, Func<int> formula) : this(name, new FormulaSource(formula))
+    public ModifiableStat(string name, int baseValue, Func<int> formula, params ModifiableStat[] dependencies) : this(name, new FormulaSource(baseValue, formula, dependencies))
     {
     }
 
     public static ModifiableStat Fixed(string name, int baseValue) => new(name, baseValue);
-    public static ModifiableStat Formula(string name, Func<int> formula) => new(name, formula);
+    public static ModifiableStat Formula(string name, int baseValue, Func<int> formula, params ModifiableStat[] dependencies) => new(name, baseValue, formula, dependencies);
 
     public void AddModifier(StatModifier mod)
     {
         if (Equals(mod, null)) throw new ArgumentNullException(nameof(mod));
         _modifiers.Add(mod);
-        _isDirty = true;
+        SetDirty();
     }
 
     public void RemoveModifier(StatModifier mod)
     {
         if (_modifiers.Remove(mod))
         {
-            _isDirty = true;
+            SetDirty();
         }
     }
 
@@ -84,10 +84,10 @@ public class ModifiableStat : IStat
     }
 
     private void SetDirty()
-{
-    _isDirty = true;
-    OnStatChanged?.Invoke(Value); // 재계산 후 발행
-}
+    {
+        _isDirty = true;
+        OnStatChanged?.Invoke(Value); // 재계산 후 발행
+    }
 
     public event Action<int> OnStatChanged; // 스탯이 변경될 때 구독자에게 알리는 이벤트
 }

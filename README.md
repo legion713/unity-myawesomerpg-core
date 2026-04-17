@@ -1,6 +1,6 @@
 # unity-myawesomerpg-core
 
-개인 개발 RPG 코어 라이브러리
+어썸한 개인 개발 RPG 코어 라이브러리
 
 ## 🎯 프로젝트 목표
 
