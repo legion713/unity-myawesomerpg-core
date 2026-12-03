@@ -1,6 +1,6 @@
 # unity-myawesomerpg-core
 
-어썸한 개인 개발 RPG 코어 라이브러리
+개인 개발 RPG 코어 라이브러리
 
 ## 🎯 프로젝트 목표
 
@@ -31,5 +31,3 @@ Pure C# Logic Layer (Core)
         ↓
 Unity View Layer (Exchangeable)
 ```
-
-로직이 유니티 의존성이 없어서, View만 새로 구현하면 다른 엔진이나 플랫폼에서도 사용 가능합니다. 
